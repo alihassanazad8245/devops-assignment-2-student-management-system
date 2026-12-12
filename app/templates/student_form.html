@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Add student' if mode == 'add' else 'Edit student' }} - Student Management System{% endblock %}
+{% macro field_error(name) %}
+  {% if errors.get(name) %}<span class="field-error">{{ errors[name] }}</span>{% endif %}
+{% endmacro %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ 'Add a new student' if mode == 'add' else 'Edit student' }}</h1>
+    <p class="muted">Fields marked * are required.</p>
+  </div>
+</div>
+
+<form class="card form" method="post" novalidate
+      action="{{ url_for('students.add_student') if mode == 'add' else url_for('students.edit_student', student_id=student_id) }}">
+  <div class="form-grid">
+    <label class="{{ 'has-error' if errors.get('reg_no') }}">Registration number *
+      <input type="text" name="reg_no" value="{{ data.get('reg_no', '') }}" placeholder="02-131232-027" maxlength="20" required>
+      {{ field_error('reg_no') }}
+    </label>
+    <label class="{{ 'has-error' if errors.get('name') }}">Full name *
+      <input type="text" name="name" value="{{ data.get('name', '') }}" placeholder="Ali Hassan Azad" maxlength="100" required>
+      {{ field_error('name') }}
+    </label>
+    <label class="{{ 'has-error' if errors.get('email') }}">Email *
+      <input type="email" name="email" value="{{ data.get('email', '') }}" placeholder="name@example.com" maxlength="120" required>
+      {{ field_error('email') }}
+    </label>
+    <label class="{{ 'has-error' if errors.get('phone') }}">Phone
+      <input type="text" name="phone" value="{{ data.get('phone') or '' }}" placeholder="+92 300 1234567" maxlength="20">
+      {{ field_error('phone') }}
+    </label>
+    <label class="{{ 'has-error' if errors.get('department') }}">Department *
+      <select name="department" required>
+        <option value="">Select department</option>
+        {% for d in departments %}
+          <option value="{{ d }}" {{ 'selected' if d == data.get('department') }}>{{ d }}</option>
+        {% endfor %}
+      </select>
+      {{ field_error('department') }}
+    </label>
+    <label class="{{ 'has-error' if errors.get('semester') }}">Semester *
+      <select name="semester" required>
+        <option value="">Select semester</option>
+        {% for n in range(1, 9) %}
+          <option value="{{ n }}" {{ 'selected' if data.get('semester')|string == n|string }}>Semester {{ n }}</option>
+        {% endfor %}
+      </select>
+      {{ field_error('semester') }}
+    </label>
+  </div>
+  <div class="form-actions">
+    <a class="btn btn-ghost" href="{{ url_for('students.list_students') }}">Cancel</a>
+    <button class="btn btn-primary" type="submit">{{ 'Save student' if mode == 'add' else 'Update student' }}</button>
+  </div>
+</form>
+{% endblock %}

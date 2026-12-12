@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Student Management System{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="muted">A quick summary of the student records.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('students.add_student') }}">+ Add student</a>
+</div>
+
+<section class="cards">
+  <div class="card stat"><span class="stat-label">Total students</span><span class="stat-value" id="stat-total">{{ stats.total }}</span></div>
+  <div class="card stat"><span class="stat-label">Departments</span><span class="stat-value">{{ stats.departments }}</span></div>
+  <div class="card stat"><span class="stat-label">Average semester</span><span class="stat-value">{{ stats.avg_semester if stats.avg_semester is not none else '-' }}</span></div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <h2>Students by department</h2>
+    {% if by_department %}
+      <ul class="bars">
+        {% for row in by_department %}
+        <li>
+          <div class="bar-label"><span>{{ row.department }}</span><strong>{{ row.count }}</strong></div>
+          <div class="bar"><div class="bar-fill" style="width: {{ (row.count / stats.total * 100)|round|int }}%"></div></div>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No data yet. Add a student to see the chart.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>Recently added</h2>
+      <a href="{{ url_for('students.list_students') }}">View all</a>
+    </div>
+    {% if recent %}
+      <ul class="recent">
+        {% for s in recent %}
+        <li>
+          <span class="avatar">{{ s.name[0] }}</span>
+          <div>
+            <strong>{{ s.name }}</strong>
+            <div class="muted small">{{ s.reg_no }} &middot; {{ s.department }}</div>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No students have been added yet.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

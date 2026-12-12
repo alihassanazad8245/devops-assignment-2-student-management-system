@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Students - Student Management System{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Student records</h1>
+    <p class="muted">{{ students|length }} record{{ '' if students|length == 1 else 's' }} shown.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('students.add_student') }}">+ Add student</a>
+</div>
+
+<form class="filters card" method="get" action="{{ url_for('students.list_students') }}">
+  <input type="search" name="q" value="{{ query }}" placeholder="Search by name, email or registration number" aria-label="Search students">
+  <select name="department" aria-label="Filter by department">
+    <option value="">All departments</option>
+    {% for d in departments %}
+      <option value="{{ d }}" {{ 'selected' if d == selected_department }}>{{ d }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-secondary" type="submit">Search</button>
+  {% if query or selected_department %}
+    <a class="btn btn-ghost" href="{{ url_for('students.list_students') }}">Clear</a>
+  {% endif %}
+</form>
+
+<div class="card table-card">
+  {% if students %}
+  <div class="table-wrap">
+    <table class="table" id="students-table">
+      <thead>
+        <tr><th>#</th><th>Reg. no.</th><th>Name</th><th>Email</th><th>Department</th><th>Sem.</th><th>Phone</th><th class="right">Actions</th></tr>
+      </thead>
+      <tbody>
+      {% for s in students %}
+        <tr>
+          <td>{{ s.id }}</td>
+          <td>{{ s.reg_no }}</td>
+          <td><strong>{{ s.name }}</strong></td>
+          <td>{{ s.email }}</td>
+          <td><span class="badge">{{ s.department }}</span></td>
+          <td>{{ s.semester }}</td>
+          <td>{{ s.phone or '-' }}</td>
+          <td class="right actions">
+            <a class="btn btn-small btn-secondary" href="{{ url_for('students.edit_student', student_id=s.id) }}">Edit</a>
+            <button type="button" class="btn btn-small btn-danger js-delete"
+                    data-action="{{ url_for('students.delete_student', student_id=s.id) }}"
+                    data-name="{{ s.name }}">Delete</button>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty">
+      <p><strong>No students found.</strong></p>
+      <p class="muted">{{ 'Try a different search.' if query or selected_department else 'Add the first student to get started.' }}</p>
+    </div>
+  {% endif %}
+</div>
+
+<dialog id="delete-dialog" class="dialog">
+  <form method="post" id="delete-form">
+    <h2>Delete student?</h2>
+    <p>You are about to delete <strong id="delete-name"></strong>. This cannot be undone.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" id="delete-cancel">Cancel</button>
+      <button type="submit" class="btn btn-danger">Yes, delete</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
