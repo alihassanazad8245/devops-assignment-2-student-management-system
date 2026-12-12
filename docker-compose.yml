@@ -1,0 +1,30 @@
+# Deploys the Student Management System.
+# SQLite is a file-based database, so the "database service" is a named volume
+# (student_data) mounted at /data. Data survives container re-creation.
+services:
+  web:
+    build: .
+    image: student-management-system:1.0.0
+    container_name: student-web
+    ports:
+      - "5000:5000"          # host:container
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-change-this-in-a-real-deployment}
+      DATABASE_PATH: /data/students.db
+    volumes:
+      - student_data:/data
+    networks:
+      - student_net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  student_data:
+
+networks:
+  student_net:
