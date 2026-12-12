@@ -1,0 +1,4 @@
+# Keep LF line endings so Docker, Ansible (WSL) and shell scripts work on Windows too
+* text=auto eol=lf
+*.png binary
+*.patch text eol=lf
