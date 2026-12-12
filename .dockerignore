@@ -1,0 +1,17 @@
+.git
+.github
+.gitignore
+.gitattributes
+.dockerignore
+__pycache__/
+*.pyc
+venv/
+.venv/
+instance/
+*.db
+.env
+tests/
+terraform/
+ansible/
+docs/
+README.md
